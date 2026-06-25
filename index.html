@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>12-Month Digital Product Roadmap</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE6;
+    --border: rgba(0,0,0,0.1);
+    --border-strong: rgba(0,0,0,0.2);
+    --text: #1A1A1A;
+    --text-muted: #6B6560;
+    --accent: #E8441A;
+    --accent2: #1A1AE8;
+    --gold: #C9991A;
+    --green: #1A8A3C;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+  .header {
+    background: var(--text);
+    color: #fff;
+    padding: 2rem 2.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .header-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+  }
+  .header h1 {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #fff;
+  }
+  .header p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+    font-family: var(--mono);
+    line-height: 1.6;
+    max-width: 520px;
+    margin-top: 0.25rem;
+  }
+  .phase-nav {
+    display: flex;
+    overflow-x: auto;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    padding: 0 1.5rem;
+    scrollbar-width: none;
+  }
+  .phase-nav::-webkit-scrollbar { display: none; }
+  .phase-btn {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.875rem 1rem;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .phase-btn:hover { color: var(--text); }
+  .phase-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .main {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: calc(100vh - 180px);
+  }
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .sidebar-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 0 0.5rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0.25rem;
+  }
+  .topic-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.625rem 0.75rem;
+    border: none;
+    background: none;
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.12s;
+    color: var(--text-muted);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    width: 100%;
+  }
+  .topic-btn:hover { background: var(--surface2); color: var(--text); }
+  .topic-btn.active { background: var(--surface2); color: var(--text); }
+  .topic-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border-strong);
+    flex-shrink: 0;
+  }
+  .topic-btn.active .topic-dot { background: var(--accent); }
+  .content-area {
+    padding: 2rem 2.5rem;
+    overflow-y: auto;
+    max-height: calc(100vh - 180px);
+  }
+  .output-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .output-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .output-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--border-strong);
+  }
+  .status-dot.loading { background: var(--gold); animation: pulse 1s infinite; }
+  .status-dot.done { background: var(--green); }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .output-body {
+    padding: 1.75rem;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text);
+    min-height: 280px;
+  }
+  .output-body h2 {
+    font-size: 18px;
+    font-weight: 800;
+    margin: 1.5rem 0 0.75rem;
+    color: var(--text);
+    font-family: var(--sans);
+  }
+  .output-body h2:first-child { margin-top: 0; }
+  .output-body h3 {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 1.25rem 0 0.5rem;
+    color: var(--accent);
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .output-body ul, .output-body ol {
+    padding-left: 1.25rem;
+    margin: 0.5rem 0;
+  }
+  .output-body li { margin-bottom: 0.3rem; }
+  .output-body p { margin-bottom: 0.75rem; }
+  .output-body strong { font-weight: 700; }
+  .output-body code {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--surface2);
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+  .output-body blockquote {
+    border-left: 3px solid var(--accent);
+    padding-left: 1rem;
+    margin: 1rem 0;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+  .placeholder-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 280px;
+    gap: 0.75rem;
+    color: var(--text-muted);
+    text-align: center;
+  }
+  .placeholder-icon {
+    font-size: 32px;
+    opacity: 0.3;
+    font-family: var(--mono);
+    font-weight: 700;
+  }
+  .placeholder-state p {
+    font-size: 13px;
+    font-family: var(--mono);
+    max-width: 260px;
+    line-height: 1.6;
+  }
+  .custom-input-wrap {
+    padding: 1.5rem 2.5rem 2rem;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-end;
+    margin-top: 1.5rem;
+    border-radius: 0 0 8px 8px;
+  }
+  .custom-input-wrap textarea {
+    flex: 1;
+    font-family: var(--mono);
+    font-size: 13px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    resize: none;
+    height: 72px;
+    background: var(--surface2);
+    color: var(--text);
+    outline: none;
+    line-height: 1.5;
+  }
+  .custom-input-wrap textarea:focus { border-color: var(--accent); }
+  .ask-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 0.75rem 1.25rem;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    height: 72px;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .ask-btn:hover { background: #c83810; }
+  .ask-btn:disabled { background: var(--border-strong); cursor: not-allowed; }
+  .phase-badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 3px;
+    background: var(--surface2);
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+  }
+  .error-state {
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 1rem;
+  }
+  @media (max-width: 640px) {
+    .main { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .content-area { padding: 1.25rem; }
+    .header { padding: 1.25rem; }
+    .header h1 { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-eyebrow">Vuja Tsoaela — Digital Product OS</div>
+  <h1>12-Month Business Roadmap</h1>
+  <p>Select a phase and topic. The AI generates your operational brief. Ask follow-up questions at the bottom.</p>
+</div>
+
+<div class="phase-nav" id="phaseNav"></div>
+
+<div class="main">
+  <div class="sidebar">
+    <div class="sidebar-label">Topics</div>
+    <div id="topicList"></div>
+  </div>
+  <div class="content-area">
+    <div class="output-wrap">
+      <div class="output-topbar">
+        <div class="output-topbar-left">
+          <div class="status-dot" id="statusDot"></div>
+          <span id="statusText">Ready</span>
+        </div>
+        <div id="currentTopic" style="font-family:var(--mono);font-size:11px;color:var(--text-muted)"></div>
+      </div>
+      <div class="output-body" id="outputBody">
+        <div class="placeholder-state">
+          <div class="placeholder-icon">[ ]</div>
+          <p>Select a phase and topic to generate your operational brief.</p>
+        </div>
+      </div>
+      <div class="custom-input-wrap">
+        <textarea id="customQ" placeholder="Ask a follow-up or custom question about your business..."></textarea>
+        <button class="ask-btn" id="askBtn" onclick="askCustom()">Ask ↗</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ROADMAP = {
+  phases: [
+    { id: "validation", label: "Phase 1 — Validation", months: "Month 1–2", color: "#E8441A" },
+    { id: "audience", label: "Phase 2 — Audience", months: "Month 3–5", color: "#1A1AE8" },
+    { id: "offer", label: "Phase 3 — Offer", months: "Month 6–7", color: "#C9991A" },
+    { id: "monetization", label: "Phase 4 — Monetize", months: "Month 8–9", color: "#1A8A3C" },
+    { id: "systems", label: "Phase 5 — Systems", months: "Month 10–11", color: "#8A1A8A" },
+    { id: "scaling", label: "Phase 6 — Scale", months: "Month 12", color: "#1A1A1A" }
+  ],
+  topics: {
+    validation: [
+      { id: "objective", label: "Phase objective" },
+      { id: "daily_system", label: "Daily execution system" },
+      { id: "content_strategy", label: "Content strategy" },
+      { id: "success_metrics", label: "Success metrics" },
+      { id: "mistakes", label: "Mistakes to avoid" }
+    ],
+    audience: [
+      { id: "objective", label: "Phase objective" },
+      { id: "content_pillars", label: "Content pillars" },
+      { id: "hooks", label: "Hook templates" },
+      { id: "posting_system", label: "Posting system" },
+      { id: "distribution", label: "Distribution channels" }
+    ],
+    offer: [
+      { id: "objective", label: "Phase objective" },
+      { id: "value_equation", label: "Value equation" },
+      { id: "offer_stack", label: "Offer stacking" },
+      { id: "pricing", label: "Pricing strategy" },
+      { id: "lead_magnet", label: "Lead magnet design" }
+    ],
+    monetization: [
+      { id: "objective", label: "Phase objective" },
+      { id: "funnel", label: "Funnel architecture" },
+      { id: "email_system", label: "Email system" },
+      { id: "cta_strategy", label: "CTA strategy" },
+      { id: "conversion_benchmarks", label: "Conversion benchmarks" }
+    ],
+    systems: [
+      { id: "objective", label: "Phase objective" },
+      { id: "automation", label: "Automation setup" },
+      { id: "audience_ownership", label: "Audience ownership" },
+      { id: "product_expansion", label: "Product expansion" },
+      { id: "weekly_review", label: "Weekly review process" }
+    ],
+    scaling: [
+      { id: "objective", label: "Phase objective" },
+      { id: "year_end_targets", label: "Year-end targets" },
+      { id: "decision_framework", label: "Decision framework" },
+      { id: "next_12_months", label: "Year 2 foundation" },
+      { id: "vanity_vs_real", label: "Vanity vs real metrics" }
+    ]
+  }
+};
+
+const MASTER_CONTEXT = `You are an elite business strategist and digital product operator building a 12-month roadmap for this specific person and business:
+
+BUSINESS: Digital AI prompt packs — NFS Most Wanted Blacklist Edition, priced R99/$5 on Gumroad. Black African protagonists. Cyberpunk/Johannesburg aesthetic. Content across LinkedIn, TikTok, WordPress, WhatsApp.
+
+PERSON: Musawenkosi Tshoaele. Based in Johannesburg, South Africa (Alberton). Has a full-time job as Smart Metering Coordinator. Limited hours per day for this business. Tends to overthink, gets overwhelmed by too many options, struggles with vague systems. Has existing skills in AI image generation, content writing, web app building.
+
+CURRENT STATE: Product is live. Zero or near-zero sales. Very small audience. Experimenting with content. Needs validation data first.
+
+TONE RULES — apply these strictly:
+- Operational. Analytical. No fluff. No motivational language.
+- Speak like Jarvis from MCU meets Alex Hormozi: calm, strategic, direct.
+- Give specific, sequenced steps. Not principles.
+- Cite realistic South African context where relevant (rand-denominated goals, local platforms, load-shedding reality, limited data budgets for audience).
+- Every recommendation must be actionable given 1-2 hours per day maximum.
+
+FORMAT RULES:
+- Use markdown: ## for section headers, ### for sub-headers, **bold** for key terms, bullet points for lists.
+- Be thorough but not padded. Every sentence must carry information.
+- Include specific numbers, time estimates, and measurable targets wherever possible.`;
+
+let currentPhase = "validation";
+let currentTopic = null;
+let isLoading = false;
+let conversationHistory = [];
+
+function buildNav() {
+  const nav = document.getElementById("phaseNav");
+  ROADMAP.phases.forEach(p => {
+    const btn = document.createElement("button");
+    btn.className = "phase-btn" + (p.id === currentPhase ? " active" : "");
+    btn.textContent = p.label;
+    btn.onclick = () => selectPhase(p.id);
+    nav.appendChild(btn);
+  });
+}
+
+function buildSidebar(phaseId) {
+  const list = document.getElementById("topicList");
+  list.innerHTML = "";
+  const topics = ROADMAP.topics[phaseId] || [];
+  topics.forEach(t => {
+    const btn = document.createElement("button");
+    btn.className = "topic-btn";
+    btn.innerHTML = `<span class="topic-dot"></span>${t.label}`;
+    btn.onclick = () => selectTopic(phaseId, t);
+    list.appendChild(btn);
+  });
+}
+
+function selectPhase(phaseId) {
+  currentPhase = phaseId;
+  currentTopic = null;
+  document.querySelectorAll(".phase-btn").forEach((b, i) => {
+    b.classList.toggle("active", ROADMAP.phases[i].id === phaseId);
+  });
+  buildSidebar(phaseId);
+  resetOutput();
+  conversationHistory = [];
+}
+
+function resetOutput() {
+  document.getElementById("outputBody").innerHTML = `
+    <div class="placeholder-state">
+      <div class="placeholder-icon">[ ]</div>
+      <p>Select a topic to generate your operational brief.</p>
+    </div>`;
+  document.getElementById("statusText").textContent = "Ready";
+  document.getElementById("statusDot").className = "status-dot";
+  document.getElementById("currentTopic").textContent = "";
+}
+
+function selectTopic(phaseId, topic) {
+  currentTopic = topic;
+  document.querySelectorAll(".topic-btn").forEach(b => {
+    b.classList.toggle("active", b.textContent.trim() === topic.label);
+  });
+  const phase = ROADMAP.phases.find(p => p.id === phaseId);
+  conversationHistory = [];
+  generateContent(phase, topic);
+}
+
+async function generateContent(phase, topic) {
+  if (isLoading) return;
+  isLoading = true;
+  setStatus("loading", "Generating...");
+  document.getElementById("currentTopic").textContent = `${phase.months} / ${topic.label}`;
+  document.getElementById("outputBody").innerHTML = `<div style="font-family:var(--mono);font-size:12px;color:var(--text-muted);padding:1rem">Initializing...</div>`;
+
+  const prompt = `PHASE: ${phase.label} (${phase.months})
+TOPIC REQUESTED: ${topic.label}
+
+Generate a detailed, operational brief for this specific topic within this phase of the 12-month roadmap. Be specific to the NFS Prompt Pack / AI image business described. Include concrete steps, time estimates, measurable targets, and specific sequencing. No padding.`;
+
+  conversationHistory = [{ role: "user", content: prompt }];
+
+  await streamResponse(conversationHistory);
+}
+
+async function askCustom() {
+  const ta = document.getElementById("customQ");
+  const q = ta.value.trim();
+  if (!q || isLoading) return;
+  ta.value = "";
+
+  conversationHistory.push({ role: "user", content: q });
+  document.getElementById("outputBody").innerHTML = `<div style="font-family:var(--mono);font-size:12px;color:var(--text-muted);padding:1rem">Processing follow-up...</div>`;
+  setStatus("loading", "Processing...");
+  await streamResponse(conversationHistory);
+}
+
+async function streamResponse(messages) {
+  isLoading = true;
+  document.getElementById("askBtn").disabled = true;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        system: MASTER_CONTEXT,
+        stream: true,
+        messages: messages
+      })
+    });
+
+    if (!res.ok) throw new Error(`API error ${res.status}`);
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let fullText = "";
+    const outputBody = document.getElementById("outputBody");
+    outputBody.innerHTML = "";
+
+    let buffer = "";
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop();
+      for (const line of lines) {
+        if (line.startsWith("data: ")) {
+          const data = line.slice(6).trim();
+          if (data === "[DONE]") continue;
+          try {
+            const ev = JSON.parse(data);
+            if (ev.type === "content_block_delta" && ev.delta?.text) {
+              fullText += ev.delta.text;
+              outputBody.innerHTML = markdownToHtml(fullText);
+            }
+          } catch {}
+        }
+      }
+    }
+
+    conversationHistory.push({ role: "assistant", content: fullText });
+    setStatus("done", "Complete");
+  } catch (err) {
+    document.getElementById("outputBody").innerHTML = `<div class="error-state">Error: ${err.message}. Check your connection and try again.</div>`;
+    setStatus("", "Error");
+  }
+
+  isLoading = false;
+  document.getElementById("askBtn").disabled = false;
+}
+
+function setStatus(type, text) {
+  const dot = document.getElementById("statusDot");
+  dot.className = "status-dot" + (type ? " " + type : "");
+  document.getElementById("statusText").textContent = text;
+}
+
+function markdownToHtml(md) {
+  let html = md
+    .replace(/^## (.+)$/gm, "<h2>$1</h2>")
+    .replace(/^### (.+)$/gm, "<h3>$1</h3>")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/^> (.+)$/gm, "<blockquote>$1</blockquote>")
+    .replace(/^\* (.+)$/gm, "<li>$1</li>")
+    .replace(/^- (.+)$/gm, "<li>$1</li>")
+    .replace(/^\d+\. (.+)$/gm, "<li>$1</li>");
+
+  html = html.replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`);
+  const lines = html.split("\n");
+  const out = [];
+  for (const line of lines) {
+    const t = line.trim();
+    if (!t) continue;
+    if (t.startsWith("<h") || t.startsWith("<ul") || t.startsWith("<blockquote")) {
+      out.push(t);
+    } else if (t.startsWith("<li")) {
+      out.push(t);
+    } else {
+      out.push(`<p>${t}</p>`);
+    }
+  }
+  return out.join("\n");
+}
+
+buildNav();
+buildSidebar(currentPhase);
+</script>
+</body>
+</html>
